@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- The generated data file is local to this dashboard bundle. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Token Radar — Makefun</title>
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Token Radar home">
+        <span class="brand-mark" aria-hidden="true">⌁</span>
+        <span>make.fun <strong>RADAR</strong></span>
+      </a>
+      <div class="header-meta">
+        <span class="eyebrow">TOKEN INTELLIGENCE</span>
+        <span id="model-version" class="version-badge">FITTED MODEL</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow accent">ON-CHAIN OPPORTUNITY SCANNER <span id="as-of"></span></p>
+          <h1>Find the signal <span>before the ticker.</span></h1>
+          <p class="intro">A consistent, TVL-led estimate of implied token value for protocols that have not launched a token.</p>
+        </div>
+        <button id="live-toggle" class="button button-outline" type="button" aria-pressed="false">
+          <span class="live-dot"></span><span id="live-toggle-label">Show live-token set</span>
+          <span class="button-count" id="live-count">0</span>
+        </button>
+      </section>
+
+      <section class="summary-grid" aria-label="Radar summary">
+        <article class="summary-card"><span class="summary-label">WATCHLIST COVERED</span><strong id="watchlist-count">—</strong><span class="summary-note">priority protocols</span></article>
+        <article class="summary-card"><span class="summary-label">ROWS SCORED</span><strong id="board-count">—</strong><span class="summary-note">one fitted function</span></article>
+        <article class="summary-card"><span class="summary-label">EARLY ROWS</span><strong id="early-count">—</strong><span class="summary-note">below the TVL floor</span></article>
+        <article class="summary-card summary-card-live"><span class="summary-label">LIVE SET ASIDE</span><strong id="live-summary-count">—</strong><span class="summary-note">market value, not forecast</span></article>
+      </section>
+
+      <section id="board-view" class="workspace">
+        <div class="table-panel panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">RANKED BOARD</p><h2>Pre-token radar <span id="visible-count"></span></h2></div>
+            <span class="board-key"><i class="key-mark"></i> implied value</span>
+          </div>
+          <div class="toolbar">
+            <label class="search-wrap"><span class="sr-only">Search protocols</span><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search protocol, chain, category…" autocomplete="off"></label>
+            <label class="sr-only" for="tier-filter">Filter by tier</label>
+            <select id="tier-filter"><option value="all">All tiers</option><option value="watchlist">Watchlist</option><option value="early">Early</option></select>
+            <label class="sr-only" for="sort-by">Sort rows</label>
+            <select id="sort-by"><option value="rank">Sort: rank</option><option value="value">Sort: implied value</option><option value="growth">Sort: 7d growth</option><option value="age">Sort: age</option><option value="tvl">Sort: TVL</option></select>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">#</th><th scope="col">PROTOCOL</th><th scope="col" class="numeric">TVL</th><th scope="col" class="numeric">7D</th><th scope="col" class="numeric">AGE</th><th scope="col" class="value-heading">IMPLIED VALUE</th></tr></thead>
+              <tbody id="board-rows"></tbody>
+            </table>
+            <div id="empty-state" class="empty-state" hidden>No protocols match this search.</div>
+          </div>
+          <div class="table-foot"><span>Ranked estimates are not market caps or investment advice.</span><span id="source-label"></span></div>
+        </div>
+
+        <aside id="detail-panel" class="detail-panel panel" aria-live="polite">
+          <div class="detail-empty"><span class="detail-orbit">◎</span><p class="eyebrow">PROTOCOL DEEP DIVE</p><h2>Select a protocol</h2><p>Choose a row to inspect the model inputs, recompute its estimate, and view a practical activity plan.</p></div>
+        </aside>
+      </section>
+
+      <section id="live-view" class="panel live-panel" hidden>
+        <div class="panel-heading">
+          <div><p class="eyebrow">REFERENCE ONLY</p><h2>Live-token set aside</h2></div>
+          <span class="market-caption"><span class="live-dot"></span> Market value — never mixed into the ranked board</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">PROTOCOL</th><th scope="col">CATEGORY</th><th scope="col">CHAINS</th><th scope="col" class="numeric">TVL</th><th scope="col" class="numeric">7D</th><th scope="col" class="numeric">MARKET CAP</th></tr></thead>
+            <tbody id="live-rows"></tbody>
+          </table>
+        </div>
+        <p class="table-foot">These protocols have a token signal; their reported market caps are reference data, not implied values.</p>
+      </section>
+
+      <section class="method panel">
+        <div class="method-intro">
+          <p class="eyebrow">MODEL NOTES</p>
+          <h2>How implied value is computed</h2>
+          <p>Every row is scored by the same function and no name is special-cased.</p>
+          <code class="formula">round(TVL × base × growth × maturity × breadth × category × (1 + momentum-age bonus))</code>
+          <p class="formula-foot">Growth is clamped to the configured floor and cap; the final estimate is at least $1.</p>
+        </div>
+        <div class="model-constants">
+          <h3>Fitted constants</h3>
+          <dl id="constants-list"></dl>
+        </div>
+        <div class="category-factors">
+          <h3>Category factors <span>TVL → market-cap ratio</span></h3>
+          <div class="factor-table-wrap"><table><thead><tr><th>Category</th><th class="numeric">Factor</th></tr></thead><tbody id="factor-rows"></tbody></table></div>
+        </div>
+      </section>
+    </main>
+    <footer><span>MAKE.FUN <b>·</b> TOKEN RADAR</span><span>Snapshot <span id="footer-date"></span> <b>·</b> <span id="footer-source"></span></span></footer>
+  </div>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
